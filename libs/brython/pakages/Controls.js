@@ -1,4 +1,4 @@
-__BRYTHON__.loadBrythonPackage({"$timestamp": 1798289707540, "Controls.Button": [".py", "from Controls import Control\n\nclass Button(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls.Label": [".py", "from Controls import Control\n\nclass Label(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls.Slider": [".py", "from Controls import Control\n\nclass Slider(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls": [".py", "from core import Component\n\nclass Control(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["core"], 1]})
+__BRYTHON__.loadBrythonPackage({"$timestamp": 1798400352369, "Controls.Button": [".py", "from Controls import Control\n\nclass Button(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls.Label": [".py", "from Controls import Control\n\nclass Label(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls.Slider": [".py", "from Controls import Control\n\nclass Slider(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls": [".py", "from core import Component\n\nclass Control(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["core"], 1]})
 ;
 (function(){const __$tmp = document.createElement("style");__$tmp.textContent = `body {
     --component-padding: 20px;
@@ -16,6 +16,8 @@ __BRYTHON__.loadBrythonPackage({"$timestamp": 1798289707540, "Controls.Button": 
 }
 
 .bry__control_button {
+    position: relative; 
+    overflow: hidden;    
     cursor: pointer;
     user-select: none;
     border: 1px solid var(--component-border-color);
@@ -24,10 +26,20 @@ __BRYTHON__.loadBrythonPackage({"$timestamp": 1798289707540, "Controls.Button": 
     color: var(--component-text-onbackground-color);
     transition: opacity 0.2s ease;
 }
-
 .bry__control_button:hover {
     opacity: 0.85;
 }
+.bry__control_button::after {
+    content: ""; 
+    position: absolute; 
+    inset: 0; 
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 12%, transparent 12.5%); 
+    transform: scale(9); 
+    opacity: 0; 
+    transition: transform 0.45s ease-out, opacity 0.7s ease; 
+    pointer-events: none; 
+    }
+.bry__control_button:active::after { transform: scale(0); opacity: 0.45; transition: 0s; }
 
 .bry__control_label {
     border: none;

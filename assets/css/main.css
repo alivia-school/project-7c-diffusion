@@ -1,3 +1,7 @@
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
 html {
     font-family: system-ui;
     font-size: 28px;
@@ -49,7 +53,13 @@ body > :nth-child(3) {
     }
 }
 
-@media only screen and (max-width: 600px) {
+@media only screen and (max-width: 470px) {
+    body {
+        --scale: 0.6;
+    }    
+}
+
+@media only screen and (max-width: 400px) {
     body {
         --scale: 0.5;
     }    
