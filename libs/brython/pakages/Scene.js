@@ -1,4 +1,4 @@
-__BRYTHON__.loadBrythonPackage({"$timestamp": 1798400352899, "Scene.Objects": [".py", "\n\nclass Particle(dict):\n def __init__(self,**kwargs):\n  super().__init__(**kwargs)\n", []], "Scene": [".py", "from core import Component\n\nclass Scene(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n  \n  \n  \n", ["core"], 1]})
+__BRYTHON__.loadBrythonPackage({"$timestamp": 1798455199771, "Scene.Objects": [".py", "\n\nclass Particle(dict):\n def __init__(self,**kwargs):\n  super().__init__(**kwargs)\n", []], "Scene": [".py", "from core import Component\n\nclass Scene(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n  \n  \n  \n", ["core"], 1]})
 ;
 (function(){const __$tmp = document.createElement("style");__$tmp.textContent = `
 .bry__scene {
@@ -35,7 +35,8 @@ class Scene extends Component {
     #objectsGroupByColor = {}
     #backgroundColor = '#000'
     #timeDelta = 0.05
-    
+    #last_fps = []
+        
     constructor(container) {   
         var e = $('<div><canvas></canvas></div>');
         
@@ -72,6 +73,12 @@ class Scene extends Component {
             this.#syncLoopState();
         });
         resizeObserver.observe(stage);
+        
+        const rect = stage.getBoundingClientRect();
+        const cs = getComputedStyle(stage);
+        this.#width = rect.width - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        this.#height = rect.height - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); 
+        
 
         this.#ctx.fillStyle = this.#backgroundColor;
         this.#ctx.fillRect(0, 0, this.#width, this.#height);
@@ -85,7 +92,6 @@ class Scene extends Component {
         document.addEventListener('visibilitychange', () => {
           this.#isTabVisible = !document.hidden;
           this.#syncLoopState();
-          console.log(this.#timeDelta);
         });    
         
     }
@@ -100,18 +106,20 @@ class Scene extends Component {
             this.colorsChanged = false;
         }
         
-        let dt = 0
+        
         if (!manual) {
-            const tdt = this.#timeDelta
-            dt = this.#timeDelta = Math.min((now - this.#lastTime) / 1000, this.#timeDelta)
-            //dt = this.#timeDelta = (Math.min((now - this.#lastTime) / 1000, 0.05) + this.#timeDelta)/2
-            if (tdt !== dt)
-                console.log(dt)
+            if ( this.#last_fps.length < 21 ) {
+                let t = Math.min((now - this.#lastTime) / 1000, 0.05)
+                this.#last_fps.push(t) 
+                this.#timeDelta = this.#last_fps[Math.floor(this.#last_fps.length / 2)];
+            }
             this.#lastTime = now;
         }
 
         ctx.fillStyle = this.#backgroundColor;
         ctx.fillRect(0, 0, this.#width, this.#height);
+        
+        const dt = this.#timeDelta;
 
         for (const [color, objects] of Object.entries(this.#objectsGroupByColor)) {
             ctx.fillStyle = color;
@@ -132,7 +140,7 @@ class Scene extends Component {
         
         if (!manual) {
             this.e.get(0).dispatchEvent(
-                new CustomEvent("scene:next", {
+                new CustomEvent("next", {
                     detail: { dt: dt },
                     bubbles: true,
                 })
@@ -145,6 +153,7 @@ class Scene extends Component {
     #syncLoopState() {
       const shouldRun = this.#isTabVisible && this.#isInViewport &&  this.#isRunning;
       if (shouldRun && this.#rafId === null) {
+        this.#lastTime = performance.now();
         this.#rafId = requestAnimationFrame(this.animate);
       } else if (!shouldRun && this.#rafId !== null) {
         cancelAnimationFrame(this.#rafId);
