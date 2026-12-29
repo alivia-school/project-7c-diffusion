@@ -9,6 +9,8 @@ from Scene import Scene
 from Scene.Objects import Particle
 # Используем библиотеку случайных чисел
 import random
+# Используем наши функции
+from functions import *
 
 
 # Ползунок для температуры
@@ -20,32 +22,13 @@ scene = Scene()
 
 # Зададим константы для молекул
 AIR_RADIUS = 10
-AROMA_RADIUS = 15
-R4 = 4 * AIR_RADIUS
+AROMA_RADIUS = 13
 
 # Добавляем молекулы воздуха
-for i in range(50):
-    # Ищем подходящие координаты для молекулы
-    bad = True
-    while bad:
-        x = random.randint(AIR_RADIUS*2, scene.width - AIR_RADIUS*2) 
-        y = random.randint(200, scene.height - AIR_RADIUS - 5)        
-        bad = False
-        console.log(x)
-        for p in scene.objects:
-            if p.x - R4 < x and p.x + R4 > x and p.y - R4 < y and p.y + R4 > y:
-                bad = True
-                break        
-        console.log(bad)
-                
-    scene.addObject(Particle(
-        color = '#6384cb', 
-        radius = AIR_RADIUS, 
-        x = x, 
-        y = y, 
-        vx = random.randint(100, 150) * random.choice([-1, 1]), 
-        vy = random.randint(100, 150) * random.choice([-1, 1])
-    ))
+addParticles(50, '#4c74cb', AIR_RADIUS, scene, 250, AIR_RADIUS*2)
+
+# Добавляем молекулы аромата
+addParticles(12, '#cb4c4c', AROMA_RADIUS, scene, AROMA_RADIUS*2, scene.height - 200)
 
 
 # Событие нажатие на кнопку "Запустить"
@@ -65,10 +48,15 @@ def scene_next(e):
         r = p.radius
         #console.log(p.x, scene.width)
         # Отталкивание частиц от бортика сцены
-        if p.x + r >= scene.width or p.x - r <= 0:
+        if (p.vx > 0 and p.x + r >= scene.width) or (p.vx < 0 and p.x - r <= 0):
             p.vx = -p.vx
-        if p.y + r >= scene.height or p.y - r <= 0:
+        if (p.vy > 0 and p.y + r >= scene.height) or (p.vy < 0 and p.y - r <= 0):
             p.vy = -p.vy
+            
+        # Отталкивание частиц друг от друга
+        for p2 in scene.objects:
+            pass
+            
         
    
     

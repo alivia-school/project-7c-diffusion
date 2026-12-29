@@ -1,4 +1,4 @@
-__BRYTHON__.loadBrythonPackage({"$timestamp": 1798455199771, "Scene.Objects": [".py", "\n\nclass Particle(dict):\n def __init__(self,**kwargs):\n  super().__init__(**kwargs)\n", []], "Scene": [".py", "from core import Component\n\nclass Scene(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n  \n  \n  \n", ["core"], 1]})
+__BRYTHON__.loadBrythonPackage({"$timestamp": 1798532720204, "Scene.Objects": [".py", "\n\nclass Particle(dict):\n def __init__(self,**kwargs):\n  super().__init__(**kwargs)\n", []], "Scene": [".py", "from core import Component\n\nclass Scene(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n  \n  \n  \n", ["core"], 1]})
 ;
 (function(){const __$tmp = document.createElement("style");__$tmp.textContent = `
 .bry__scene {
@@ -24,6 +24,9 @@ class Scene extends Component {
     
     objects = []
     colorsChanged = true
+    followEdge = false
+    scaleMinWidth = 500
+    scaleFactor = 1.5
     #width = 0
     #height = 0  
     #isRunning = false      
@@ -50,34 +53,39 @@ class Scene extends Component {
         this.#ctx = canvas.getContext('2d', { alpha: false });
         this.#backgroundColor = e.css('background-color');
        
+        const resize = (rect) => {
+            // Ограничиваем плотность пикселей до 2, чтобы не перегружать видеочип на 3x–4x экранах
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let scale = 1
+            if (rect.width < this.scaleMinWidth)
+                scale = this.scaleFactor
+            canvas.width = Math.max(1, Math.round(rect.width * dpr));
+            canvas.height = Math.max(1, Math.round(rect.height * dpr));
+            this.#ctx.setTransform(dpr/scale, 0, 0, dpr/scale, 0, 0);
+            this.#width = Math.round(rect.width * scale);
+            this.#height = Math.round(rect.height * scale);               
+        }
         
         const resizeObserver = new ResizeObserver((entries) => {
             const rect = entries[0].contentRect;
+            resize(rect);
+            if (this.followEdge) {
+                for (let i = 0; i < this.objects.length; i++) {
+                    const o = this.objects[i];
+                    const r = o.radius;
+                    if (o.x > this.#width - r) o.x = Math.max(r, this.#width - r);
+                    if (o.y > this.#height - r) o.y = Math.max(r, this.#height - r);
+                } 
+            }
 
-            this.#width = rect.width;
-            this.#height = rect.height;
-
-            // Ограничиваем плотность пикселей до 2, чтобы не перегружать видеочип на 3x–4x экранах
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-            canvas.width = Math.max(1, Math.round(this.#width * dpr));
-            canvas.height = Math.max(1, Math.round(this.#height * dpr));
-            this.#ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            for (let i = 0; i < this.objects.length; i++) {
-                const o = this.objects[i];
-                const r = o.radius;
-                if (o.x > this.#width - r) o.x = Math.max(r, this.#width - r);
-                if (o.y > this.#height - r) o.y = Math.max(r, this.#height - r);
-            } 
             this.#syncLoopState();
         });
         resizeObserver.observe(stage);
         
         const rect = stage.getBoundingClientRect();
         const cs = getComputedStyle(stage);
-        this.#width = rect.width - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        this.#height = rect.height - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); 
+        resize({ width: rect.width - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+                 height: rect.height - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)}); 
         
 
         this.#ctx.fillStyle = this.#backgroundColor;
@@ -106,7 +114,7 @@ class Scene extends Component {
             this.colorsChanged = false;
         }
         
-        
+        let dt = 0;
         if (!manual) {
             if ( this.#last_fps.length < 21 ) {
                 let t = Math.min((now - this.#lastTime) / 1000, 0.05)
@@ -114,26 +122,26 @@ class Scene extends Component {
                 this.#timeDelta = this.#last_fps[Math.floor(this.#last_fps.length / 2)];
             }
             this.#lastTime = now;
+            dt = this.#timeDelta;
         }
 
         ctx.fillStyle = this.#backgroundColor;
         ctx.fillRect(0, 0, this.#width, this.#height);
         
-        const dt = this.#timeDelta;
 
         for (const [color, objects] of Object.entries(this.#objectsGroupByColor)) {
             ctx.fillStyle = color;
             ctx.beginPath();
             for (let i = 0; i < objects.length; i++) {
                 const o = objects[i];
-               
+                
+                o.x += o.vx * dt;
+                o.y += o.vy * dt;
+                
                 const r = o.radius;           
                 ctx.moveTo(o.x + r, o.y);
                 ctx.arc(o.x, o.y, r, 0, pi2);
                 
-
-                o.x += o.vx * dt;
-                o.y += o.vy * dt;
             }
             ctx.fill();            
         }
@@ -145,7 +153,7 @@ class Scene extends Component {
                     bubbles: true,
                 })
             );
-       
+
             this.#rafId = requestAnimationFrame(this.animate);
         }
     }
