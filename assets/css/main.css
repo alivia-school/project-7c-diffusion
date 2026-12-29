@@ -9,7 +9,7 @@ html {
 
 body {
     max-width: 800px;
-    min-height: 100vh;
+    min-height: 100svh;
     display: grid;
     place-items: center;
     grid-template-columns: repeat(2, 1fr);
@@ -32,7 +32,7 @@ body > :nth-child(3) {
 }
 
 .bry__control_button {
-    min-width: calc(200px * var(--scale, 1));
+    min-width: calc(250px * var(--scale, 1));
 }
 
 .bry__control_slider {
@@ -42,7 +42,8 @@ body > :nth-child(3) {
 .bry__scene {
     --scene-background: #f9fdff;
     
-
+    min-width: 280px;
+    min-height: 500px;
     border: 2px solid var(--component-border-color);
     border-radius: 12px;    
 }
