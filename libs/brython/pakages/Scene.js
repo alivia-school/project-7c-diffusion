@@ -1,4 +1,4 @@
-__BRYTHON__.loadBrythonPackage({"$timestamp": 1798532720204, "Scene.Objects": [".py", "\n\nclass Particle(dict):\n def __init__(self,**kwargs):\n  super().__init__(**kwargs)\n", []], "Scene": [".py", "from core import Component\n\nclass Scene(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n  \n  \n  \n", ["core"], 1]})
+__BRYTHON__.loadBrythonPackage({"$timestamp": 1798636750088, "Scene.Objects": [".py", "\n\nclass Particle(dict):\n def __init__(self,**kwargs):\n  super().__init__(**kwargs)\n", []], "Scene": [".py", "from core import Component\n\nclass Scene(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n  \n  \n  \n", ["core"], 1]})
 ;
 (function(){const __$tmp = document.createElement("style");__$tmp.textContent = `
 .bry__scene {
@@ -135,8 +135,8 @@ class Scene extends Component {
             for (let i = 0; i < objects.length; i++) {
                 const o = objects[i];
                 
-                o.x += o.vx * dt;
-                o.y += o.vy * dt;
+                o.x += o.vx * o.vscale * dt;
+                o.y += o.vy * o.vscale * dt;
                 
                 const r = o.radius;           
                 ctx.moveTo(o.x + r, o.y);
@@ -147,9 +147,10 @@ class Scene extends Component {
         }
         
         if (!manual) {
-            this.e.get(0).dispatchEvent(
+            
+             this.e.get(0).dispatchEvent(
                 new CustomEvent("next", {
-                    detail: { dt: dt },
+                    detail: { timeDelta: dt },
                     bubbles: true,
                 })
             );
@@ -190,6 +191,11 @@ class Scene extends Component {
         }
     }
     
+    clear() {
+        this.objects = [];
+        this.#objectsGroupByColor = {};
+    }
+    
     isPlaying() {
         return this.#isRunning
     }    
@@ -212,10 +218,14 @@ class Particle  {
     
     #color = '#000'
     radius = 10
+    mass = 1
     x  = 0
     y  = 0
     vx = 0
     vy = 0
+    ax = 0
+    ay = 0
+    vscale = 1
     
     constructor(scene, props = {}) {
         this.scene = scene;        

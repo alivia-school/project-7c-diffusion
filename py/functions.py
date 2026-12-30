@@ -2,31 +2,31 @@
 from Scene.Objects import Particle
 # Используем библиотеку случайных чисел
 import random
+# Используем математическую библиотеку 
+import math
 
 
-
-def addParticles(count, color, radius, scene, limit_top, limit_bottom):
+def addParticles( count, color, radius, mass, initialVelocity, 
+                  scene, limit_top, limit_bottom, limit_left, limit_right):
+    R4 = radius*4                  
     # Добавляем молекулы
-    R2 = 2 * radius
-    R4 = 4 * radius
     for i in range(count):
-        # Ищем подходящие координаты для молекулы
-        bad = True
-        while bad:
-            x = random.randint(R2, scene.width - R2) 
-            y = random.randint(limit_top, scene.height - limit_bottom)        
-            bad = False
-            for p in scene.objects:
-                if p.x - R4 < x and p.x + R4 > x and p.y - R4 < y and p.y + R4 > y:
-                    bad = True
-                    break
-         # Добавляем молекулы на сцену          
+        x = random.randint(limit_left, scene.width - limit_right) 
+        y = random.randint(limit_top, scene.height - limit_bottom)        
+ 
+        # Cлучайное по направлениям распределение начальных скоростей
+        angle = random.random() * math.pi * 2;
+        # Согласно формуле v ~ 1 / sqrt(m), тяжелые молекулы при той же температуре движутся медленнее
+        massInitialVelocity = (80 / math.sqrt(mass))
+        
+        # Добавляем молекулы на сцену          
         scene.addObject(Particle(
             color = color, 
             radius = radius, 
             x = x, 
-            y = y, 
-            vx = random.randint(100, 150) * random.choice([-1, 1]), 
-            vy = random.randint(100, 150) * random.choice([-1, 1])
+            y = y,
+            mass = mass,
+            vx = math.cos(angle) * massInitialVelocity, 
+            vy = math.sin(angle) * massInitialVelocity
         ))
 

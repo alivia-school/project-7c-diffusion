@@ -13,44 +13,42 @@ import random
 from functions import *
 
 
-# Ползунок для температуры
-slider_temp = Slider(label='Температура, ℃', min_value=-50, max_value=50, value=20)
+# Полslider_tempзунок для температуры
+slider_temp = Slider(label='Температура, ℃', min_value=-273, max_value=300, value=25)
 # Кнопка запустить
-button_run = Button(text="Запустить")
+button_run = Button(text="Начать заново")
 # Компонент сцена для молекул
 scene = Scene()
 
 # Зададим константы для молекул
-AIR_RADIUS = 10
-AROMA_RADIUS = 13
+INITIAL_VELOCITY = 150
+AIR_RADIUS = 5
+AIR_MASS = 1.0
+AROMA_RADIUS = 7
+AROMA_MASS = 4.0
 
-
-def sceneFill(): 
-    global(AIR_RADIUS, AROMA_RADIUS)    
+# Функция заполнения сцены
+def sceneFill():     
     # Добавляем молекулы воздуха
-    addParticles(50, '#4c74cb', AIR_RADIUS, scene, 250, AIR_RADIUS*2)
+    addParticles(400, '#4c74cb', AIR_RADIUS, AIR_MASS, INITIAL_VELOCITY, 
+        scene, AIR_RADIUS*2, AIR_RADIUS*2, AIR_RADIUS*2, AIR_RADIUS*2)
     # Добавляем молекулы аромата
-    addParticles(12, '#cb4c4c', AROMA_RADIUS, scene, AROMA_RADIUS*2, scene.height - 200)
+    addParticles(50, '#cb4c4c', AROMA_RADIUS, AROMA_MASS, INITIAL_VELOCITY, 
+        scene, AROMA_RADIUS*2, scene.height - 100, scene.width - 100, AIR_RADIUS*2)
 
+# Заполняем сцену
 sceneFill()
+scene.play()
 
 # Событие нажатие на кнопку "Запустить"
 @bind(button_run.element, "click")
-def do(e):
-    if scene.isPlaying():
-        scene.clear()
-        button_run.text = 'Запустить'
-        sceneFill()
-    else:
-        scene.play()
-        button_run.text = 'Начать заново'
-        
+def do(e):     
+    scene.clear()
+    sceneFill()
+
+
+    
 # Событие следующего кадра на сцене
 @bind(scene.element, "next")
 def scene_next(e):
-    window.sceneNext(scene.object)
-            
-        
-   
-    
-
+    window.sceneNext(scene.object, slider_temp.value, e.detail.timeDelta)
