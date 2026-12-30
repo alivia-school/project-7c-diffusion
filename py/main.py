@@ -24,38 +24,31 @@ scene = Scene()
 AIR_RADIUS = 10
 AROMA_RADIUS = 13
 
-# Добавляем молекулы воздуха
-addParticles(50, '#4c74cb', AIR_RADIUS, scene, 250, AIR_RADIUS*2)
 
-# Добавляем молекулы аромата
-addParticles(12, '#cb4c4c', AROMA_RADIUS, scene, AROMA_RADIUS*2, scene.height - 200)
+def sceneFill(): 
+    global(AIR_RADIUS, AROMA_RADIUS)    
+    # Добавляем молекулы воздуха
+    addParticles(50, '#4c74cb', AIR_RADIUS, scene, 250, AIR_RADIUS*2)
+    # Добавляем молекулы аромата
+    addParticles(12, '#cb4c4c', AROMA_RADIUS, scene, AROMA_RADIUS*2, scene.height - 200)
 
+sceneFill()
 
 # Событие нажатие на кнопку "Запустить"
 @bind(button_run.element, "click")
 def do(e):
     if scene.isPlaying():
-        scene.stop()
+        scene.clear()
         button_run.text = 'Запустить'
+        sceneFill()
     else:
         scene.play()
-        button_run.text = 'Остановить'
+        button_run.text = 'Начать заново'
         
 # Событие следующего кадра на сцене
 @bind(scene.element, "next")
 def scene_next(e):
-    for p in scene.objects:
-        r = p.radius
-        #console.log(p.x, scene.width)
-        # Отталкивание частиц от бортика сцены
-        if (p.vx > 0 and p.x + r >= scene.width) or (p.vx < 0 and p.x - r <= 0):
-            p.vx = -p.vx
-        if (p.vy > 0 and p.y + r >= scene.height) or (p.vy < 0 and p.y - r <= 0):
-            p.vy = -p.vy
-            
-        # Отталкивание частиц друг от друга
-        for p2 in scene.objects:
-            pass
+    window.sceneNext(scene.object)
             
         
    
