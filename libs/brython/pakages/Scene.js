@@ -1,6 +1,6 @@
-__BRYTHON__.loadBrythonPackage({"$timestamp": 1798636750088, "Scene.Objects": [".py", "\n\nclass Particle(dict):\n def __init__(self,**kwargs):\n  super().__init__(**kwargs)\n", []], "Scene": [".py", "from core import Component\n\nclass Scene(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n  \n  \n  \n", ["core"], 1]})
+__BRYTHON__.loadBrythonPackage({"$timestamp": 1798670593078, "Scene.Objects": [".py", "\n\nclass Particle(dict):\n def __init__(self,**kwargs):\n  super().__init__(**kwargs)\n", []], "Scene": [".py", "from core import Component\n\nclass Scene(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n  \n  \n  \n", ["core"], 1]})
 ;
-(function(){const __$tmp = document.createElement("style");__$tmp.textContent = `
+(function(){const s = document.createElement("style");s.textContent = `
 .bry__scene {
     --scene-background: #fff;
     
@@ -18,7 +18,7 @@ __BRYTHON__.loadBrythonPackage({"$timestamp": 1798636750088, "Scene.Objects": ["
     display: block;
     width: 100%;
     height: 100%;
-}`;document.head.appendChild(__$tmp);})();
+}`;const l = document.head.querySelector('link[rel="stylesheet"]');if (l) {l.before(s);} else {document.head.append(s);}})();
 
 class Scene extends Component {
     

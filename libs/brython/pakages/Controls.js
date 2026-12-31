@@ -1,6 +1,6 @@
-__BRYTHON__.loadBrythonPackage({"$timestamp": 1798636749773, "Controls.Button": [".py", "from Controls import Control\n\nclass Button(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls.Label": [".py", "from Controls import Control\n\nclass Label(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls.Slider": [".py", "from Controls import Control\n\nclass Slider(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls": [".py", "from core import Component\n\nclass Control(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["core"], 1]})
+__BRYTHON__.loadBrythonPackage({"$timestamp": 1798670592849, "Controls.Button": [".py", "from Controls import Control\n\nclass Button(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls.Label": [".py", "from Controls import Control\n\nclass Label(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls.Slider": [".py", "from Controls import Control\n\nclass Slider(Control):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["Controls"]], "Controls": [".py", "from core import Component\n\nclass Control(Component):\n\n def __init__(self,container=\"\",**props):\n  super().__init__(container,**props)\n", ["core"], 1]})
 ;
-(function(){const __$tmp = document.createElement("style");__$tmp.textContent = `body {
+(function(){const s = document.createElement("style");s.textContent = `body {
     --component-padding: 20px;
     --component-border-radius: 15px;
     --component-background-color: #265cd1;
@@ -124,7 +124,7 @@ __BRYTHON__.loadBrythonPackage({"$timestamp": 1798636749773, "Controls.Button": 
     text-align: left;
     font-weight: var(--slider-captions-font-weight);
     color: var(--component-text-color);
-}`;document.head.appendChild(__$tmp);})();
+}`;const l = document.head.querySelector('link[rel="stylesheet"]');if (l) {l.before(s);} else {document.head.append(s);}})();
 class Control extends Component {
     
     constructor(container, e) {                      

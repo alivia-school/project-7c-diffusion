@@ -1,5 +1,5 @@
 # Для событий, предупреждений, взаимодействия с браузером
-from browser import bind, alert, window, console
+from browser import bind, alert, window, console, timer
 # Используем компонент кнопка
 from Controls.Button import Button
 # Используем компонент ползунок
@@ -12,14 +12,15 @@ import random
 # Используем наши функции
 from functions import *
 
-
 # Полslider_tempзунок для температуры
 slider_temp = Slider(label='Температура, ℃', min_value=-273, max_value=300, value=25)
-# Кнопка запустить
-button_run = Button(text="Начать заново")
+# Кнопка заново
+button_run = Button(text="Заново")
 # Компонент сцена для молекул
 scene = Scene()
 
+# Переменная для таймера
+seconds = 0
 # Зададим константы для молекул
 INITIAL_VELOCITY = 150
 AIR_RADIUS = 5
@@ -40,15 +41,29 @@ def sceneFill():
 sceneFill()
 scene.play()
 
-# Событие нажатие на кнопку "Запустить"
+# Событие нажатие на кнопку "Заново"
 @bind(button_run.element, "click")
-def do(e):     
+def do(e):
+    global seconds
+    seconds = 0
+    timer_interval()
     scene.clear()
     sceneFill()
 
 
-    
 # Событие следующего кадра на сцене
 @bind(scene.element, "next")
 def scene_next(e):
     window.sceneNext(scene.object, slider_temp.value, e.detail.timeDelta)
+    
+# Подключаем таймер
+def timer_interval():
+  global seconds
+  mins = seconds // 60
+  secs = seconds % 60
+  button_run.text = f"({mins:02d}:{secs:02d}) Заново"
+  seconds += 1
+
+timer_interval()  
+timer.set_interval(timer_interval, 1000)
+  
