@@ -17,7 +17,7 @@ def addParticles( count, color, radius, mass, initialVelocity,
         # Cлучайное по направлениям распределение начальных скоростей
         angle = random.random() * math.pi * 2;
         # Согласно формуле v ~ 1 / sqrt(m), тяжелые молекулы при той же температуре движутся медленнее
-        massInitialVelocity = (80 / math.sqrt(mass))
+        massInitialVelocity = (initialVelocity / math.sqrt(mass))
         
         # Добавляем молекулы на сцену          
         scene.addObject(Particle(
